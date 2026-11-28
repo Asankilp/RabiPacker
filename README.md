@@ -1,9 +1,10 @@
 # RabiPacker
 
-Rabi-Ribi 资源包（`.kanobi`）打包 / 解包工具。
+[Rabi-Ribi](https://store.steampowered.com/app/400910) 资源包（`.kanobi`）打包 / 解包工具。
 
 可以解包游戏资源、替换或新增文件、以及把整个目录重新打包成资源包，
-适合做汉化、贴图替换、音效替换等 Mod。
+适合做贴图替换、音效替换等 Mod。
+已在 `v2.0.1` 版本游戏中成功测试。
 
 [![Release](https://img.shields.io/github/v/release/Asankilp/RabiPacker)](https://github.com/Asankilp/RabiPacker/releases)
 [![Build](https://github.com/Asankilp/RabiPacker/actions/workflows/rust.yml/badge.svg)](https://github.com/Asankilp/RabiPacker/actions/workflows/rust.yml)
@@ -109,7 +110,7 @@ rabipacker test pack.kanobi
 
 ## 兼容性
 
-已在原版资源包上完成全量验证：1458 个文件全部通过完整性校验
+已在 `v2.0.1` 原版资源包上完成全量验证：1458 个文件全部通过完整性校验
 （PNG / WAV / OGG / JPG / TGA / 文本数据）。
 
 ## 从源码构建
