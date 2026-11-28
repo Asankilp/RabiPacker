@@ -5,20 +5,32 @@ Rabi-Ribi 资源包（`.kanobi`）打包 / 解包工具。
 可以解包游戏资源、替换或新增文件、以及把整个目录重新打包成资源包，
 适合做汉化、贴图替换、音效替换等 Mod。
 
+[![Release](https://img.shields.io/github/v/release/Asankilp/RabiPacker)](https://github.com/Asankilp/RabiPacker/releases)
+[![Build](https://github.com/Asankilp/RabiPacker/actions/workflows/rust.yml/badge.svg)](https://github.com/Asankilp/RabiPacker/actions/workflows/rust.yml)
+
 ## 下载
 
-到 [Releases](https://github.com/Asankilp/RabiPacker/releases) 下载对应平台的可执行文件：
+到 [Releases](https://github.com/Asankilp/RabiPacker/releases) 下载对应平台的可执行文件
+（单个文件，无需解压）：
 
 | 平台 | 文件 |
 |---|---|
-| Windows x64 | `rabipacker-<版本>-x86_64-pc-windows-msvc.zip` |
-| Windows x86 | `rabipacker-<版本>-i686-pc-windows-msvc.zip` |
-| macOS（Apple Silicon） | `rabipacker-<版本>-aarch64-apple-darwin.tar.gz` |
-| macOS（Intel） | `rabipacker-<版本>-x86_64-apple-darwin.tar.gz` |
-| Linux x64（静态链接） | `rabipacker-<版本>-x86_64-unknown-linux-musl.tar.gz` |
-| Linux arm64 | `rabipacker-<版本>-aarch64-unknown-linux-gnu.tar.gz` |
+| Windows x64 | `rabipacker-x86_64-pc-windows-msvc.exe` |
+| Windows x86 | `rabipacker-i686-pc-windows-msvc.exe` |
+| Windows ARM64 | `rabipacker-aarch64-pc-windows-msvc.exe` |
+| macOS（Intel） | `rabipacker-x86_64-apple-darwin` |
+| macOS（Apple Silicon） | `rabipacker-aarch64-apple-darwin` |
+| Linux x64 | `rabipacker-x86_64-unknown-linux-gnu` |
+| Linux x86 | `rabipacker-i686-unknown-linux-gnu` |
+| Linux arm64 | `rabipacker-aarch64-unknown-linux-gnu` |
+| Android arm64 | `rabipacker-aarch64-linux-android` |
+| iOS arm64 | `rabipacker-aarch64-apple-ios` |
 
-解压后直接运行 `rabipacker`（Windows 下为 `rabipacker.exe`），无需安装。
+Windows 下载后可直接运行。macOS / Linux 首次使用需要赋权：
+
+```bash
+chmod +x rabipacker-x86_64-unknown-linux-gnu
+```
 
 ## 用法
 
