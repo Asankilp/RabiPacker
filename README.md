@@ -23,7 +23,6 @@ Rabi-Ribi 资源包（`.kanobi`）打包 / 解包工具。
 | Linux x64 | `rabipacker-x86_64-unknown-linux-gnu` |
 | Linux x86 | `rabipacker-i686-unknown-linux-gnu` |
 | Linux arm64 | `rabipacker-aarch64-unknown-linux-gnu` |
-| Android arm64 | `rabipacker-aarch64-linux-android` |
 | iOS arm64 | `rabipacker-aarch64-apple-ios` |
 
 Windows 下载后可直接运行。macOS / Linux 首次使用需要赋权：
