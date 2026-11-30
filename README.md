@@ -14,17 +14,19 @@
 到 [Releases](https://github.com/Asankilp/RabiPacker/releases) 下载对应平台的可执行文件
 （单个文件，无需解压）：
 
-| 平台 | 文件 |
-|---|---|
-| Windows x64 | `rabipacker-x86_64-pc-windows-msvc.exe` |
-| Windows x86 | `rabipacker-i686-pc-windows-msvc.exe` |
-| Windows ARM64 | `rabipacker-aarch64-pc-windows-msvc.exe` |
-| macOS（Intel） | `rabipacker-x86_64-apple-darwin` |
-| macOS（Apple Silicon） | `rabipacker-aarch64-apple-darwin` |
-| Linux x64 | `rabipacker-x86_64-unknown-linux-gnu` |
-| Linux x86 | `rabipacker-i686-unknown-linux-gnu` |
-| Linux arm64 | `rabipacker-aarch64-unknown-linux-gnu` |
-| iOS arm64 | `rabipacker-aarch64-apple-ios` |
+| 平台 | rabipacker（打包） | rabidebug（调试） |
+|---|---|---|
+| Windows x64 | `rabipacker-x86_64-pc-windows-msvc.exe` | `rabidebug-x86_64-pc-windows-msvc.exe` |
+| Windows x86 | `rabipacker-i686-pc-windows-msvc.exe` | `rabidebug-i686-pc-windows-msvc.exe` |
+| Windows ARM64 | `rabipacker-aarch64-pc-windows-msvc.exe` | `rabidebug-aarch64-pc-windows-msvc.exe` |
+| macOS（Intel） | `rabipacker-x86_64-apple-darwin` | — |
+| macOS（Apple Silicon） | `rabipacker-aarch64-apple-darwin` | — |
+| Linux x64 | `rabipacker-x86_64-unknown-linux-gnu` | — |
+| Linux x86 | `rabipacker-i686-unknown-linux-gnu` | — |
+| Linux arm64 | `rabipacker-aarch64-unknown-linux-gnu` | — |
+| iOS arm64 | `rabipacker-aarch64-apple-ios` | — |
+
+`rabidebug` 仅提供 Windows 版本（需要读写运行中的游戏进程）。
 
 Windows 下载后可直接运行。macOS / Linux 首次使用需要赋权：
 
@@ -119,9 +121,54 @@ rabipacker test pack.kanobi
 cargo build --release
 ```
 
+生成 `rabipacker`。若需要构建 RabiDebug 则使用以下命令：
+
+```bash
+cargo build --release --features debug-tool
+```
+
 生成的可执行文件在 `target/release/` 下。
 
-## 免责声明
+`rabidebug` 只在 Windows 上实现了功能，非 Windows 平台即使编译出来也无法使用，
+因此默认不构建，需要 `debug-tool` feature 才产出。
 
-仅供学习交流与个人使用。修改游戏文件可能导致游戏无法正常运行，
-请自行备份原始资源包。
+## RabiDebug（运行时调试）
+
+随包提供第二个可执行文件 `rabidebug`，用于打开游戏内置的调试显示。
+它只修改运行中进程的内存，**不改动 exe 文件**，关掉游戏即完全复原。
+
+> 仅 Windows。需要游戏正在运行。
+
+```bash
+rabidebug fingerprint         # 只读探测：版本、指纹、代码校验（不写内存）
+rabidebug status              # 查看所有开关当前状态
+rabidebug list                # 列出可用开关
+rabidebug on  overlay atkid   # 打开指定开关
+rabidebug off all             # 全部关闭
+rabidebug on  tab             # 解锁「除错选项」页签（含页内全部项目）
+rabidebug off tab             # 还原页签补丁
+```
+
+可用开关：
+
+| 名字 | 效果 |
+|---|---|
+| `overlay` | 实体状态覆盖层（HP / HITSTUN / GODMODE / GRAVITY 等） |
+| `atkid` | 实体上方显示 ATKID / ATKTIME |
+| `fps` | 帧率显示 |
+| `simplehud` | 简化 HUD |
+| `nofpslimit` | 解除帧率限制 |
+| `randombullets` | 弹幕随机化 |
+| `bulletkey` | 弹幕按键提示 |
+| `autoreload` | 资源自动重载（改 Mod 时有用） |
+| `showevents` | 事件触发格网格高亮 |
+| `legacy` | 旧版 Options 菜单 |
+| `tab` | 解锁 Options 里的「除错选项」页签，并启用页内全部项目 |
+
+写入前会校验游戏版本（读窗口标题）、模块指纹（PE 头）和代码字节；
+对不上就中止，不会写错位置。
+
+支持的游戏版本：**Rabi-Ribi v2.0.1**（Steam build 21687764）。
+
+
+

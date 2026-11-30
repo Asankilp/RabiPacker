@@ -1,12 +1,23 @@
 [package]
 name = "RabiPacker"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 description = "Rabi-Ribi 资源包（.kanobi）打包 / 解包工具"
 
 [[bin]]
 name = "rabipacker"
 path = "src/main.rs"
+
+# rabidebug 只对 Windows 有意义（要读写运行中的游戏进程）。
+# 用 feature gate 避免在其它平台上产出一个无法使用的二进制。
+# 构建：cargo build --release --features debug-tool
+[[bin]]
+name = "rabidebug"
+path = "src/bin/rabidebug.rs"
+required-features = ["debug-tool"]
+
+[features]
+debug-tool = []
 
 [profile.release]
 opt-level = 3

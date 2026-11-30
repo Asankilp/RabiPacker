@@ -29,10 +29,13 @@ jobs:
             target: aarch64-apple-ios
           - os: windows-latest
             target: x86_64-pc-windows-msvc
+            features: debug-tool
           - os: windows-latest
             target: i686-pc-windows-msvc
+            features: debug-tool
           - os: windows-latest
             target: aarch64-pc-windows-msvc
+            features: debug-tool
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -53,9 +56,9 @@ jobs:
         shell: bash
         run: |
           if [[ "${{ startsWith(github.ref, 'refs/tags/') }}" == "true" ]]; then
-            cargo build --release --target ${{ matrix.target }}
+            cargo build --release --target ${{ matrix.target }} ${{ matrix.features }}
           else
-            cargo build --target ${{ matrix.target }}
+            cargo build --target ${{ matrix.target }} ${{ matrix.features }}
           fi
 
       - name: Archive Artifacts
@@ -69,11 +72,25 @@ jobs:
             profile=debug
             suffix="-debug"
           fi
-          if [[ "${{ matrix.target }}" == *"windows"* ]]; then
-            cp "target/${{ matrix.target }}/$profile/rabipacker.exe" "target/artifacts/rabipacker-${{ matrix.target }}${suffix}.exe"
+          is_windows=0
+          [[ "${{ matrix.target }}" == *"windows"* ]] && is_windows=1
+
+          # rabipacker：所有平台
+          if [[ $is_windows -eq 1 ]]; then
+            cp "target/${{ matrix.target }}/$profile/rabipacker.exe" \
+               "target/artifacts/rabipacker-${{ matrix.target }}${suffix}.exe"
           else
-            cp "target/${{ matrix.target }}/$profile/rabipacker" "target/artifacts/rabipacker-${{ matrix.target }}${suffix}"
+            cp "target/${{ matrix.target }}/$profile/rabipacker" \
+               "target/artifacts/rabipacker-${{ matrix.target }}${suffix}"
           fi
+
+          # rabidebug：仅 Windows（其它平台只有空壳）
+          if [[ $is_windows -eq 1 ]]; then
+            cp "target/${{ matrix.target }}/$profile/rabidebug.exe" \
+               "target/artifacts/rabidebug-${{ matrix.target }}${suffix}.exe"
+          fi
+
+          ls -l target/artifacts
 
       - uses: actions/upload-artifact@v4
         with:
@@ -86,3 +103,4 @@ jobs:
         with:
           files: |
             target/artifacts/*
+
