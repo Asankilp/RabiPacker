@@ -102,14 +102,76 @@ pub fn pid_of_window(hwnd: isize) -> u32 {
     }
 }
 
-/// 先按窗口标题找，再退回按进程名找。返回 (pid, 标题)
+/// 标题是否像游戏窗口：必须以 Rabi-Ribi 开头，且带 `vX.Y.Z`
+///
+/// 只做 `contains("rabi-ribi")` 不够——文件资源管理器停在该游戏目录时，
+/// 标题会是 "Rabi-Ribi 和 1 个其他选项卡 - 文件资源管理器"，同样会命中。
+fn title_looks_like_game(title: &str) -> bool {
+    if !title.to_ascii_lowercase().starts_with("rabi-ribi") {
+        return false;
+    }
+    let c: Vec<char> = title.chars().collect();
+    let mut i = 0;
+    while i < c.len() {
+        if c[i].is_ascii_digit() {
+            // 尝试匹配「数字.数字.数字」
+            let mut j = i;
+            let mut groups = 0;
+            loop {
+                let start = j;
+                while j < c.len() && c[j].is_ascii_digit() {
+                    j += 1;
+                }
+                if j == start {
+                    break;
+                }
+                groups += 1;
+                if groups == 3 {
+                    return true;
+                }
+                if j < c.len() && c[j] == '.' {
+                    j += 1;
+                } else {
+                    break;
+                }
+            }
+        }
+        i += 1;
+    }
+    false
+}
+
+fn basename_lower(path: &str) -> String {
+    std::path::Path::new(path)
+        .file_name()
+        .map(|s| s.to_string_lossy().to_ascii_lowercase())
+        .unwrap_or_default()
+}
+
+/// 找目标进程。返回 (pid, 窗口标题)
+///
+/// 顺序：
+///   1. 标题形态吻合，且进程确实是 rabiribi.exe
+///   2. 标题形态吻合但打不开进程（权限不足）时也接受
+///   3. 都没有则按进程名枚举兜底
 pub fn find_target() -> Option<(u32, Option<String>)> {
     for (hwnd, title) in window_titles_all() {
-        if title.to_ascii_lowercase().contains("rabi-ribi") {
-            let pid = pid_of_window(hwnd);
-            if pid != 0 {
-                return Some((pid, Some(title)));
+        if !title_looks_like_game(&title) {
+            continue;
+        }
+        let pid = pid_of_window(hwnd);
+        if pid == 0 {
+            continue;
+        }
+        match module_of(pid, "") {
+            Some((_, _, path)) => {
+                if basename_lower(&path) == "rabiribi.exe" {
+                    return Some((pid, Some(title)));
+                }
+                // 标题像但进程不是游戏（例如资源管理器）→ 继续找
             }
+            // 打不开进程时无法确认，退而接受形态吻合的窗口
+            None => return Some((pid, Some(title))),
         }
     }
     find_pid_by_name("rabiribi.exe").map(|p| (p, None))
@@ -297,6 +359,7 @@ impl Drop for Process {
         }
     }
 }
+
 
 
 
